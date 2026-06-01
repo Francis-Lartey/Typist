@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Benjamin Asiedu Becomes a Typist | Competitive Typing Arena</title>
+  <meta name="description" content="Improve your typing speed and accuracy. Compete against Benjamin Asiedu, trace your typing history, and climb the leaderboards in 30-second challenges!">
+  <link rel="stylesheet" href="styles.css">
+  <!-- FontAwesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <!-- Header Navigation -->
+  <header>
+    <div class="header-container">
+      <div class="logo-section">
+        <div class="logo-icon">B</div>
+        <h1>Benjamin Asiedu Becomes a Typist</h1>
+      </div>
+      
+      <div class="user-status-widget">
+        <div class="rank-badge" id="headerRankBadge">
+          <i class="fa-solid fa-medal"></i> <span id="headerRankText">Novice Bronze</span>
+        </div>
+        
+        <!-- Login Trigger / Profile Widget -->
+        <div id="authTriggerArea">
+          <button class="auth-btn" id="loginBtn" onclick="openAuthModal('login')">
+            <i class="fa-solid fa-right-to-bracket"></i> Sign In
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Top Mock Advertisement Banner -->
+  <div class="top-ad-banner" id="topAdBannerSlot">
+    <div class="ad-wrapper" style="width: 100%; height: 90px; max-width: 970px;">
+      <span class="ad-tag">Sponsored</span>
+      <div class="premium-ad-content" id="topAdContent" style="aspect-ratio: auto; height: 100%; flex-direction: row; align-items: center; justify-content: space-between; text-align: left; background: linear-gradient(90deg, #091a36 0%, #1e3a8a 50%, #0d1e3d 100%);">
+        <div style="display: flex; flex-direction: column; gap: 4px;">
+          <h4 class="ad-title-banner" id="topAdTitle" style="margin: 0; font-size: 1.15rem; color: #f8c045;">Benjamin's Premium Typing Masterclass</h4>
+          <p class="ad-desc-banner" id="topAdDesc" style="margin: 0; font-size: 0.8rem; color: #cbd5e1;">Get the exclusive mechanical layout guide that boosted Benjamin's speed to 125 WPM!</p>
+        </div>
+        <a href="#" class="ad-cta-banner" id="topAdCta" style="margin-left: 1.5rem; white-space: nowrap;">Learn More</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Split Dashboard Layout -->
+  <main>
+    <!-- Left Sidebar: Leaderboard & Historic Analytics -->
+    <section class="sidebar-left">
+      <div class="glass-card">
+        <h2 class="card-title">
+          <i class="fa-solid fa-trophy"></i> Typing Competition
+        </h2>
+        <div class="leaderboard-list" id="leaderboardList">
+          <!-- Competitors dynamically populated by JS -->
+        </div>
+      </div>
+
+      <div class="glass-card" style="margin-top: 1.5rem;">
+        <h2 class="card-title">
+          <i class="fa-solid fa-chart-line"></i> Performance Stats
+        </h2>
+        <div id="unauthStatsMsg" style="text-align: center; color: var(--text-gray); padding: 1rem 0; font-size: 0.85rem; line-height: 1.4;">
+          <i class="fa-solid fa-lock" style="font-size: 1.5rem; margin-bottom: 0.5rem; color: var(--text-gold);"></i>
+          <p>Sign in to record test logs, track performance charts, and unlock custom rankings.</p>
+        </div>
+        
+        <div id="authStatsPanel" class="user-stats-panel" style="display: none;">
+          <div class="stat-row">
+            <span style="color: var(--text-gray);">Tests Completed:</span>
+            <span id="statsCompleted" style="font-weight: 700; color: var(--text-white);">0</span>
+          </div>
+          <div class="stat-row">
+            <span style="color: var(--text-gray);">Personal Best:</span>
+            <span id="statsBestWpm" style="font-weight: 700; color: var(--text-gold);">0 WPM</span>
+          </div>
+          <div class="stat-row">
+            <span style="color: var(--text-gray);">Average Accuracy:</span>
+            <span id="statsAvgAcc" style="font-weight: 700; color: var(--text-cyan);">0%</span>
+          </div>
+          
+          <div style="margin-top: 0.8rem;">
+            <span style="font-size: 0.75rem; color: var(--text-gray); font-weight: 600; text-transform: uppercase;">Recent Speeds (WPM)</span>
+            <div class="chart-bar-container" id="statsChartBars">
+              <!-- Dynamically rendered custom CSS bar charts -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Center Section: Typing Arena -->
+    <section class="arena-container">
+      
+      <!-- Stats Summary Card Row -->
+      <div class="game-stats-header">
+        <div class="stat-card timer-card" id="timerCard">
+          <span class="stat-label">Timer</span>
+          <div class="stat-value" id="gameTimerVal">30s</div>
+          <div class="live-badge"></div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Net WPM</span>
+          <div class="stat-value" id="gameWpmVal">0</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Accuracy</span>
+          <div class="stat-value" id="gameAccVal">100%</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Errors</span>
+          <div class="stat-value" id="gameErrVal" style="color: var(--text-white);">0</div>
+        </div>
+      </div>
+
+      <!-- Main Typing Arena -->
+      <div class="typing-screen" id="typingScreen">
+        <!-- Overlay banner asking for cursor focus -->
+        <div class="focus-banner" id="focusOverlay" onclick="grabTypingFocus()">
+          <i class="fa-solid fa-keyboard focus-icon"></i>
+          <p>Click inside here or press any key to start typing!</p>
+          <span style="font-size: 0.75rem; color: var(--text-gray);">The clock will tick once you start!</span>
+        </div>
+
+        <!-- Words Scroller (Rendered character by character dynamically) -->
+        <div class="words-wrapper">
+          <div class="word-scroller" id="wordScroller">
+            <!-- Loading message or loaded words go here -->
+          </div>
+        </div>
+
+        <!-- Hidden input text capture area -->
+        <input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" class="typing-input-catcher" id="typingCatcher">
+      </div>
+
+      <!-- Action Buttons and practice toggle -->
+      <div class="arena-actions">
+        <div class="actions-left">
+          <button class="btn-primary" onclick="resetTypingGame()">
+            <i class="fa-solid fa-rotate-right"></i> Repeat Test
+          </button>
+          
+          <button class="btn-icon" id="nextTestBtn" title="Next Paragraph" onclick="loadNextParagraph()">
+            <i class="fa-solid fa-forward-step"></i>
+          </button>
+
+          <button class="btn-icon" id="toggleHistoryBtn" title="Toggle Word History" onclick="toggleHistoryDrawer()">
+            <i class="fa-solid fa-receipt"></i>
+          </button>
+        </div>
+
+        <!-- Untimed practice tag -->
+        <div class="practice-mode-indicator" id="practiceIndicator">Practice Mode</div>
+
+        <div class="actions-right">
+          <button class="btn-secondary" id="practiceModeBtn" onclick="togglePracticeMode()">
+            <i class="fa-solid fa-graduation-cap"></i> Practice Mode
+          </button>
+        </div>
+      </div>
+
+      <!-- Typed Words History Collapsible Panel -->
+      <div class="history-drawer" id="historyDrawer">
+        <div class="history-content">
+          <div class="history-meta">
+            <span>Typed Words Breakdown:</span>
+            <span>Green = Correct, Red = Contained Mistakes</span>
+          </div>
+          <div class="word-history-list" id="historyWordList">
+            <span style="color: var(--text-gray); font-size: 0.8rem;">Complete a typing session to see your typed history logs.</span>
+          </div>
+        </div>
+      </div>
+      
+    </section>
+
+    <!-- Right Sidebar: Custom Banners & Live Ad Customizer Controls -->
+    <section class="sidebar-right">
+      <!-- Advertising Slot -->
+      <div class="glass-card" style="padding: 1rem;">
+        <h2 class="card-title" style="margin-bottom: 0.8rem; font-size: 1rem;">
+          <i class="fa-solid fa-rectangle-ad"></i> Sponsored Partner
+        </h2>
+        
+        <div class="ad-wrapper">
+          <span class="ad-tag">Ad</span>
+          <div class="premium-ad-content" id="sideAdContent" style="background: linear-gradient(185deg, #060b13 0%, #1e1e24 100%);">
+            <h4 class="ad-title-banner" id="sideAdTitle">GlowKey Mechanicals</h4>
+            <p class="ad-desc-banner" id="sideAdDesc">Custom tactile mechanical switches that speed up typing accuracy. Level up your competition!</p>
+            <a href="#" class="ad-cta-banner" id="sideAdCta">Shop Switched</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Advertisement Customisation Deck -->
+      <div class="glass-card">
+        <h2 class="card-title">
+          <i class="fa-solid fa-sliders"></i> Ads Dashboard
+        </h2>
+        <div class="ad-controls">
+          
+          <div class="ad-toggle-bar">
+            <span>Automatic Ads Rotator</span>
+            <label class="ad-switch">
+              <input type="checkbox" id="autoAdsToggle" checked onchange="toggleAutoAds()">
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+
+          <div style="border-top: 1px dashed rgba(255,255,255,0.08); margin: 0.5rem 0; padding-top: 0.5rem;">
+            <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-gold); display: flex; align-items: center; gap: 0.4rem;">
+              <i class="fa-solid fa-bullhorn"></i> Inject Custom Advertisement
+            </span>
+            
+            <form class="custom-ad-form" onsubmit="injectCustomAd(event)">
+              <div class="form-group">
+                <label for="adFormTitle">Ad Campaign Title</label>
+                <input type="text" id="adFormTitle" placeholder="e.g. Type like a Developer" required maxlength="30">
+              </div>
+              <div class="form-group">
+                <label for="adFormDesc">Ad Copy Description</label>
+                <textarea id="adFormDesc" rows="2" placeholder="e.g. Purchase our speed layout guide for gold rankings." required maxlength="90"></textarea>
+              </div>
+              <div class="form-group">
+                <label for="adFormCta">Call To Action Label</label>
+                <input type="text" id="adFormCta" placeholder="e.g. Get Offer" required maxlength="15" value="Get Offer">
+              </div>
+              <div class="form-group">
+                <label for="adFormStyle">Theme Preset</label>
+                <select id="adFormStyle" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: var(--radius-md); padding: 0.4rem; color: var(--text-white); font-size: 0.8rem; outline: none; font-family: var(--font-body);">
+                  <option value="gold" style="background: var(--bg-deep-blue); color: var(--text-gold);">Imperial Gold Gradient</option>
+                  <option value="blue" style="background: var(--bg-deep-blue); color: var(--text-cyan);">Electric Blue Cyber</option>
+                  <option value="red" style="background: var(--bg-deep-blue); color: var(--error-red);">Crimson Velocity Glow</option>
+                  <option value="dark" style="background: var(--bg-deep-blue); color: var(--text-white);">Stealth Dark Chrome</option>
+                </select>
+              </div>
+              <button type="submit" class="btn-secondary" style="width: 100%; margin-top: 0.4rem; font-family: var(--font-display); background: rgba(59, 130, 246, 0.1); border-color: rgba(59, 130, 246, 0.3); color: var(--text-white);">
+                <i class="fa-solid fa-square-plus"></i> Inject Into Slots
+              </button>
+            </form>
+          </div>
+          
+          <div style="border-top: 1px solid rgba(255,255,255,0.08); margin-top: 0.8rem; padding-top: 0.8rem;">
+            <button class="btn-primary" style="width: 100%; background: linear-gradient(135deg, var(--accent-gold) 0%, #b45309 100%); color: var(--bg-dark);" onclick="openModal('advertiseModal')">
+              <i class="fa-solid fa-file-invoice-dollar"></i> Book Ad Spot ($5/day)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Advertise Center Modal Overlay -->
+  <div class="modal-overlay" id="advertiseModal">
+    <div class="modal-card" style="max-width: 500px;">
+      <button class="modal-close" onclick="closeModal('advertiseModal')">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="score-header" style="margin-bottom: 1.2rem;">
+        <h2>Partner Ad Center</h2>
+        <p>Promote your product to thousands of typists</p>
+      </div>
+
+      <!-- Application Form View -->
+      <div id="adFormContent">
+        <p style="font-size: 0.8rem; color: var(--text-gray); text-align: center; margin-bottom: 1.2rem; line-height: 1.4;">
+          Submit your ad copy and complete our secure payment. Your advertisement will immediately go live on our competitive platform!
+        </p>
+
+        <form id="advertiseForm" onsubmit="handleAdBookingSubmit(event)">
+          <div class="form-group" style="margin-bottom: 0.8rem;">
+            <label for="adBookEmail">Contact Email Address</label>
+            <input type="email" id="adBookEmail" placeholder="your@email.com" required autocomplete="email">
+          </div>
+          
+          <div class="form-group" style="margin-bottom: 0.8rem;">
+            <label for="adBookTitle">Ad Title / Brand Name</label>
+            <input type="text" id="adBookTitle" placeholder="e.g. TypeFast Keyboards" required maxlength="30">
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0.8rem;">
+            <label for="adBookDesc">Ad Banner Text (Max 90 chars)</label>
+            <textarea id="adBookDesc" rows="2" placeholder="e.g. Tactile typing feedback designed to push accuracy. 15% off!" required maxlength="90"></textarea>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 1rem;">
+            <label for="adBookCta">Button Label</label>
+            <input type="text" id="adBookCta" placeholder="e.g. Buy Now" required value="Shop Now" maxlength="15">
+          </div>
+
+          <!-- Checkout Simulation -->
+          <div style="background: rgba(255, 215, 0, 0.03); border: 1px solid var(--accent-gold); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1.2rem;">
+            <span style="font-size: 0.75rem; color: var(--text-gold); font-weight: 700; text-transform: uppercase; display: block; margin-bottom: 0.6rem;">
+              <i class="fa-solid fa-lock"></i> Secure Payment Checkout
+            </span>
+            
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 0.6rem; margin-bottom: 0.6rem;">
+              <div class="form-group">
+                <label style="font-size: 0.7rem;">Simulated Credit Card Number</label>
+                <input type="text" placeholder="4111 2222 3333 4444" required pattern="[0-9\s]{12,19}">
+              </div>
+              <div class="form-group">
+                <label style="font-size: 0.7rem;">Expiry / CVV</label>
+                <input type="text" placeholder="MM/YY 123" required>
+              </div>
+            </div>
+            <div style="font-size: 0.7rem; color: var(--text-gray); text-align: right;">
+              Rate: <span style="color: var(--text-white); font-weight: 700;">$5.00 USD</span> / Day
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.6rem;">
+            <i class="fa-solid fa-credit-card"></i> Pay $5.00 & Launch Campaign
+          </button>
+        </form>
+      </div>
+
+      <!-- Success Screen View -->
+      <div id="adSuccessContent" style="display: none; text-align: center; padding: 1.5rem 0;">
+        <i class="fa-solid fa-clock-rotate-left" style="font-size: 4rem; color: var(--text-gold); margin-bottom: 1rem; display: block; animation: float-focus 2s infinite alternate;"></i>
+        <h3 style="font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; color: var(--text-white); margin-bottom: 0.5rem;">Payment Verified!</h3>
+        <p style="font-size: 0.85rem; color: var(--text-gray); line-height: 1.5; margin-bottom: 1.5rem;">
+          Your payment of $5.00 has been processed successfully. To keep our competitive typing community safe, your ad copy has been submitted for <span style="color: var(--text-gold); font-weight: 700;">Pending Review</span>. Benjamin's moderation team will review and set your banner live within 2 hours!
+        </p>
+        <button class="btn-primary" style="margin: 0 auto;" onclick="closeModal('advertiseModal')">
+          <i class="fa-solid fa-gamepad"></i> Return to Game
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scoresheet Dashboard Modal Overlay -->
+  <div class="modal-overlay" id="scoresheetModal">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeModal('scoresheetModal')">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="score-header">
+        <h2>Challenge Scoreboard</h2>
+        <p>Benjamin Asiedu Becomes a Typist</p>
+      </div>
+
+      <div class="score-grid">
+        <div class="score-box highlight">
+          <div class="score-box-label">Net Speed</div>
+          <div class="score-box-val" id="scoreNetWpm">0</div>
+          <div style="font-size: 0.75rem; color: var(--text-gold-light); font-weight: 500;">Words Per Minute</div>
+        </div>
+        <div class="score-box">
+          <div class="score-box-label">Accuracy</div>
+          <div class="score-box-val" id="scoreAccuracy">0%</div>
+          <div style="font-size: 0.75rem; color: var(--text-gray);">Typing Correctness</div>
+        </div>
+        <div class="score-box">
+          <div class="score-box-label">Raw Speed</div>
+          <div class="score-box-val" id="scoreRawWpm">0</div>
+          <div style="font-size: 0.75rem; color: var(--text-gray);">Gross Keypresses</div>
+        </div>
+        <div class="score-box">
+          <div class="score-box-label">Mistakes Made</div>
+          <div class="score-box-val" id="scoreErrors" style="color: var(--error-red);">0</div>
+          <div style="font-size: 0.75rem; color: var(--error-red); font-weight: 500;">Incorrect Keys</div>
+        </div>
+      </div>
+
+      <!-- Rank Award Badge showcase -->
+      <div class="rank-award-showcase">
+        <div class="rank-award-title">Rank Earned</div>
+        <div class="rank-award-badge" id="scoreRankBadge">
+          <i class="fa-solid fa-award"></i> <span id="scoreRankName">Novice Bronze</span>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-primary" onclick="closeModal('scoresheetModal'); resetTypingGame();">
+          <i class="fa-solid fa-rotate-right"></i> Try Again
+        </button>
+        <button class="btn-secondary" onclick="copyResultsToClipboard()">
+          <i class="fa-solid fa-copy"></i> Copy Scoresheet
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Authentications (Login/Signup) Modal Overlay -->
+  <div class="modal-overlay" id="authModal">
+    <div class="modal-card" style="max-width: 420px;">
+      <button class="modal-close" onclick="closeModal('authModal')">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Log In</button>
+        <button class="auth-tab" id="tabSignup" onclick="switchAuthTab('signup')">Create Account</button>
+      </div>
+
+      <!-- Log In Form -->
+      <form id="loginForm" class="auth-form-view active" onsubmit="handleAuthSubmit(event, 'login')">
+        <div class="form-group">
+          <label for="loginUsername">Typist Username</label>
+          <input type="text" id="loginUsername" placeholder="Enter username..." required autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Passcode</label>
+          <input type="password" id="loginPassword" placeholder="Enter secure password..." required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn-primary" style="width: 100%;">
+          <i class="fa-solid fa-right-to-bracket"></i> Authenticate
+        </button>
+      </form>
+
+      <!-- Sign Up Form -->
+      <form id="signupForm" class="auth-form-view" onsubmit="handleAuthSubmit(event, 'signup')">
+        <div class="form-group">
+          <label for="signupUsername">New Username</label>
+          <input type="text" id="signupUsername" placeholder="Pick a typist name..." required minlength="3" autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label for="signupAvatar">Select Badge Icon</label>
+          <select id="signupAvatar" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: var(--radius-md); padding: 0.5rem; color: var(--text-white); font-size: 0.85rem; outline: none; font-family: var(--font-body);">
+            <option value="🚀">🚀 Space Racer</option>
+            <option value="⚡">⚡ Lightning Key</option>
+            <option value="💻">💻 Code Samurai</option>
+            <option value="🔥">🔥 Flame Fingers</option>
+            <option value="👑">👑 Benjamin Follower</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="signupPassword">Secure Passcode</label>
+          <input type="password" id="signupPassword" placeholder="Minimum 4 characters..." required minlength="4" autocomplete="new-password">
+        </div>
+        <button type="submit" class="btn-primary" style="width: 100%;">
+          <i class="fa-solid fa-user-plus"></i> Register & Enter Competition
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Overlay -->
+  <div class="toast-msg" id="toastMessage">Copied results to clipboard! 📋</div>
+
+  <!-- Footer Credit -->
+  <footer>
+    <div class="footer-container">
+      <div class="footer-credit">
+        &copy; 2026 <span>Benjamin Asiedu Becomes a Typist</span>. Master typing, master speeds.
+      </div>
+      <div class="footer-links">
+        <a href="#" onclick="grabTypingFocus(); return false;"><i class="fa-solid fa-circle-play"></i> Start Challenge</a>
+        <a href="#" onclick="openAuthModal('signup'); return false;"><i class="fa-solid fa-user-shield"></i> Join League</a>
+        <a href="https://github.com" target="_blank"><i class="fa-brands fa-github"></i> Source</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
